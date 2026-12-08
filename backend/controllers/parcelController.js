@@ -1,5 +1,7 @@
 const Parcel = require('../models/Parcel');
 const Hub = require('../models/Hub');
+const Customer = require('../models/Customer');
+const parcelEvents = require('../events/parcelEvents');
 
 // Allowed forward-only status progression
 const FLOW = ['booked', 'in-transit', 'out-for-delivery', 'delivered'];
@@ -43,7 +45,17 @@ const createParcel = async (req, res, next) => {
       status: 'booked',
     });
 
-    // TASK 5: emit parcel-booked event here
+    // Look up customer email and emit event without blocking the 201 response
+    try {
+      const customer = await Customer.findById(req.user.id);
+      parcelEvents.emit('parcel-booked', {
+        trackingId: parcel.trackingId,
+        destinationCity: parcel.destinationCity,
+        email: customer ? customer.email : '',
+      });
+    } catch (notifyErr) {
+      console.error('Failed to emit parcel-booked event:', notifyErr.message);
+    }
 
     res.status(201).json({
       success: true,
