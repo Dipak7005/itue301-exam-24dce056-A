@@ -6,6 +6,9 @@ const cors = require('cors');
 const connectDB = require('./config/db');
 const requestLogger = require('./middleware/requestLogger');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
+const authRoutes = require('./routes/authRoutes');
+const hubRoutes = require('./routes/hubRoutes');
+const parcelRoutes = require('./routes/parcelRoutes');
 
 const app = express();
 
@@ -17,7 +20,10 @@ app.use(requestLogger);
 app.use(cors());
 app.use(express.json());
 
-// 4. API routes under /api/v1/ (to be added)
+// 4. API routes under /api/v1/
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/hubs', hubRoutes);
+app.use('/api/v1/parcels', parcelRoutes);
 
 // 5. 404 handler for unmatched routes
 app.use(notFound);
